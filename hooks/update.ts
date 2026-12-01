@@ -4,6 +4,10 @@ import type { EngineInterface } from 'claude-code'
 // session start a check against prod that installs a newer version by itself
 // (/hp autoupdate off to be told instead). Uses Claude Code's own
 // `claude plugin update`, as the installer does; a restart applies it.
+//
+// Only the copy from the install line does any of this. A copy from the
+// Claude directory, claude.ai or a folder is kept up to date where it came
+// from: it makes no update check and runs no update command.
 
 const MOD = 'villager-hp'
 const LATEST = 'https://raw.githubusercontent.com/Ashley-Pettit/villager-hp/prod/.claude-plugin/plugin.json'
@@ -48,12 +52,13 @@ async function claudeBin($: EngineInterface): Promise<string> {
 }
 
 // Whether this copy came from the install line (the villager-hp catalog),
-// which `claude plugin update` can update. A copy synced from claude.ai or
-// loaded from a folder lives elsewhere and is updated where it came from.
+// which `claude plugin update` can update. A copy from the Claude directory,
+// synced from claude.ai or loaded from a folder lives elsewhere and is
+// updated where it came from.
 export const isCatalogPath = (root: string) => /[\\/]plugins[\\/]cache[\\/]villager-hp[\\/]/i.test(root)
 
 export const NOT_CATALOG =
-  "This copy of villager-hp didn't come from the install line (it's synced from claude.ai, or loaded from a folder), so it can't update itself. Update it where it came from, or paste the install line to switch to the self-updating copy."
+  "This copy of villager-hp didn't come from the install line (it's from the Claude directory, claude.ai or a folder), so it doesn't update itself: it's kept up to date where it came from."
 
 export type UpdateResult = { ok: boolean; detail: string }
 
@@ -74,18 +79,17 @@ export async function isAutoUpdate($: EngineInterface): Promise<boolean> {
   return (await $.store.get('autoUpdate').catch(() => undefined)) !== false
 }
 
-// At most once a day: is prod newer than this copy? Installs it when auto
-// update is on. Returns the newer version, or null when there's nothing new.
+// At most once a day, and only for the copy from the install line: is prod
+// newer than this copy? Installs it when auto update is on. Returns the newer
+// version, or null when there's nothing new. Any other copy is kept up to date
+// where it came from, so for it this asks GitHub nothing and runs nothing.
 export async function dailyCheck($: EngineInterface): Promise<{ latest: string; installed: boolean } | null> {
+  if (!isCatalogPath($.plugin.root)) return null
   const last = await $.store.get('updateCheckedAt').catch(() => undefined)
   if (typeof last === 'number' && Date.now() - last < CHECK_EVERY_MS) return null
   await $.store.set('updateCheckedAt', Date.now()).catch(() => undefined)
   const [mine, latest] = await Promise.all([installedVersion($), latestVersion($)])
   if (!isNewer(latest, mine)) return null
-  if (!isCatalogPath($.plugin.root)) {
-    $.ui.toast(`villager-hp ${latest} is out. This copy comes from claude.ai or a folder: update it there.`)
-    return { latest, installed: false }
-  }
   if (!(await isAutoUpdate($))) {
     $.ui.toast(`villager-hp ${latest} is out. Type /hp update to get it.`)
     return { latest, installed: false }

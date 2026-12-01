@@ -255,7 +255,7 @@ export const register: Register = (on, options) => {
     }
 
     if (paneTab === 'settings') {
-      const row = (key: string, label: string, help: string, control: ReturnType<typeof Box>) => (
+      const row = (key: string, label: string, help: string, control?: ReturnType<typeof Box>) => (
         <Box key={key} flexDirection="row" justifyContent="space-between" alignItems="center" gap={2} paddingX={1} borderStyle={isTerminalPane ? undefined : 'round'} borderColor="#2b333d" backgroundColor={isTerminalPane ? undefined : '#151a21'}>
           <Box flexDirection="column" flexGrow={1}>
             <Text weight="semibold">{label}</Text>
@@ -267,6 +267,26 @@ export const register: Register = (on, options) => {
       const plan = await read($, planAtom)
       const auto = await read($, autoUpdateAtom)
       const version = await installedVersion($).catch(() => '?')
+      // Only the copy from the install line updates itself. A copy from the
+      // Claude directory, claude.ai or a folder is kept up to date where it
+      // came from, so it gets no update controls.
+      const updateRows = isCatalogPath($.plugin.root)
+        ? [
+            row('autoupdate', 'Auto update', 'Once a day, install a newer villager-hp by itself. Off: just tell me.',
+              <Select key="autoupdate" value={auto ? 'on' : 'off'} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} onSelect={v => {
+                void $.store.set('autoUpdate', v === 'on').catch(() => undefined)
+                void update($, autoUpdateAtom, () => v === 'on')
+              }} />),
+            row('version', `Version ${version}`, 'Restart Claude after an update to use it.',
+              <Button key="check" label="Check for updates" variant="secondary" onPress={async () => {
+                const latest = await latestVersion($).catch(() => null)
+                if (latest === null) return $.ui.toast("Couldn't reach GitHub to check.")
+                if (!isNewer(latest, version)) return $.ui.toast(`villager-hp ${version} is the latest.`)
+                const result = await runUpdate($)
+                $.ui.toast(result.ok ? `Updated to ${latest}. Restart Claude to use it.` : `Couldn't update: ${result.detail}`)
+              }} />),
+          ]
+        : [row('version', `Version ${version}`, 'Kept up to date where you installed it.')]
       return frame(
         row('currency', 'Currency', 'For the rough cost of your prompts, at API rates. Also in /config.',
           <Select key="currency" value={currency} options={CURRENCIES.map(c => ({ value: c, label: c }))} onSelect={v => void $.config.set({ key: 'villager-hp.currency', value: v } as never)} />),
@@ -275,20 +295,7 @@ export const register: Register = (on, options) => {
             void $.store.set('plan', v).catch(() => undefined)
             void update($, planAtom, () => v as Plan)
           }} />),
-        row('autoupdate', 'Auto update', 'Once a day, install a newer villager-hp by itself. Off: just tell me.',
-          <Select key="autoupdate" value={auto ? 'on' : 'off'} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} onSelect={v => {
-            void $.store.set('autoUpdate', v === 'on').catch(() => undefined)
-            void update($, autoUpdateAtom, () => v === 'on')
-          }} />),
-        row('version', `Version ${version}`, 'Restart Claude after an update to use it.',
-          <Button key="check" label="Check for updates" variant="secondary" onPress={async () => {
-            const latest = await latestVersion($).catch(() => null)
-            if (latest === null) return $.ui.toast("Couldn't reach GitHub to check.")
-            if (!isNewer(latest, version)) return $.ui.toast(`villager-hp ${version} is the latest.`)
-            if (!isCatalogPath($.plugin.root)) return $.ui.toast(`villager-hp ${latest} is out. ${NOT_CATALOG}`)
-            const result = await runUpdate($)
-            $.ui.toast(result.ok ? `Updated to ${latest}. Restart Claude to use it.` : `Couldn't update: ${result.detail}`)
-          }} />),
+        ...updateRows,
       )
     }
 
@@ -492,6 +499,9 @@ export const register: Register = (on, options) => {
     }
     if (arg === 'update' || arg === 'version') {
       const mine = await installedVersion($).catch(() => 'unknown')
+      // A copy from the Claude directory, claude.ai or a folder is kept up to
+      // date where it came from: it asks GitHub nothing and runs nothing.
+      if (!isCatalogPath($.plugin.root)) return { text: `villager-hp ${mine}. ${NOT_CATALOG}` }
       let latest: string
       try {
         latest = await latestVersion($)
@@ -500,7 +510,6 @@ export const register: Register = (on, options) => {
       }
       if (!isNewer(latest, mine)) return { text: `villager-hp ${mine} is the latest.` }
       if (arg === 'version') return { text: `villager-hp ${mine}; ${latest} is out. Type /hp update to get it.` }
-      if (!isCatalogPath($.plugin.root)) return { text: `villager-hp ${latest} is out (you have ${mine}). ${NOT_CATALOG}` }
       const result = await runUpdate($)
       return {
         text: result.ok
@@ -509,6 +518,7 @@ export const register: Register = (on, options) => {
       }
     }
     if (arg.startsWith('autoupdate')) {
+      if (!isCatalogPath($.plugin.root)) return { text: NOT_CATALOG }
       const want = arg.split(/\s+/)[1]
       if (want === 'on' || want === 'off') {
         await $.store.set('autoUpdate', want === 'on').catch(() => undefined)

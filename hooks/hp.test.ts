@@ -269,18 +269,25 @@ test('update: version compare reads numbers, not text', () => {
   expect(isNewer('3', '2.99.99')).toBe(true)
 })
 
+// A copy with 2.10.0 installed and `latest` on prod. `asked` is every address
+// it fetched and `ran` every command it ran. The test engine loads the mod from
+// its own folder, so this is always a copy that isn't from the install line.
 const updateEngine = (on: On, latest: string, exitCode = 0) => {
   const ran: string[][] = []
+  const asked: string[] = []
   memoryStore(on)
   on('fs.read', () => ({ value: JSON.stringify({ name: 'villager-hp', version: '2.10.0' }) }) as never)
-  on('http.fetch', () => ({ value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ version: latest }) } }) as never)
+  on('http.fetch', ($, e) => {
+    asked.push((e as unknown as { url: string }).url)
+    return { value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ version: latest }) } } as never
+  })
   on('session.info', () => ({ value: { transcriptPath: '/h/u/.claude/t.jsonl', configRoot: '/h/u/.claude', platform: 'macos' } }) as never)
   on('fs.exists', () => ({ value: true }) as never)
   on('process.run', ($, e) => {
     ran.push([...(e as unknown as { argv: string[] }).argv])
     return { value: { exitCode, stdout: 'done', stderr: '' } } as never
   })
-  return ran
+  return { ran, asked }
 }
 
 test('update: only the copy from the install line updates itself', () => {
@@ -288,21 +295,20 @@ test('update: only the copy from the install line updates itself', () => {
   expect(isCatalogPath('C:\\Users\\ash\\.claude\\plugins\\cache\\villager-hp\\villager-hp\\2.11.0')).toBe(true)
   expect(isCatalogPath('/root/.claude/plugins/synced/org_x/villager-hp')).toBe(false)
   expect(isCatalogPath('/home/ash/code/villager-hp')).toBe(false)
+  // From the Claude directory: another catalog's folder, so not the install line's copy.
+  expect(isCatalogPath('/Users/ash/.claude/plugins/cache/claude-plugins-official/villager-hp/2.11.12')).toBe(false)
 })
 
-test('/hp update on a copy from claude.ai or a folder says where to update it, and runs nothing', async ($, on) => {
-  const ran = updateEngine(on, '2.99.0')
-  const out = (await $.command.run({ ...hp('update') })) as { text?: string }
-  expect(out.text).toMatch(/2\.99\.0 is out .*can't update itself/)
-  expect(ran).toEqual([])
-})
-
-test('/hp update says so when this is already the latest, and runs nothing', async ($, on) => {
-  const ran = updateEngine(on, '2.10.0')
-  const out = (await $.command.run({ ...hp('update') })) as { text?: string }
-  expect(out.text).toBe('villager-hp 2.10.0 is the latest.')
-  expect(ran).toEqual([])
-})
+for (const arg of ['update', 'version', 'autoupdate on'] as const) {
+  test(`/hp ${arg} on a copy from the directory, claude.ai or a folder says it's kept up to date there: asks GitHub nothing, runs nothing`, async ($, on) => {
+    const { ran, asked } = updateEngine(on, '2.99.0')
+    const out = (await $.command.run({ ...hp(arg) })) as { text?: string }
+    expect(out.text).toMatch(/doesn't update itself: it's kept up to date where it came from/)
+    expect(out.text).not.toMatch(/2\.99\.0/)
+    expect(asked).toEqual([])
+    expect(ran).toEqual([])
+  })
+}
 
 // ---- the last prompt's rough cost ----
 
@@ -350,6 +356,20 @@ test('settings: the currency picker shows the chosen currency', { options: { cur
 
   expect((await ui.find({ type: 'Select', key: 'currency' }))?.props.value).toBe('EUR')
   expect(await ui.find({ type: 'Text', text: 'Version 2.11.0' })).toBeDefined()
+})
+
+test('settings: a copy that is not from the install line shows its version and no update controls', async ($, on) => {
+  const { ran, asked } = updateEngine(on, '2.99.0')
+  on('ui.open', () => ({ value: { isPlaced: true } }) as never)
+  const ui = await $.ui.mount({ plugin: 'villager-hp', surface: 'desktop', component: 'Pane', requestId: 'villager-open', props: PANE_PROPS })
+  await $.command.run({ ...hp('settings') })
+
+  expect(await ui.find({ type: 'Text', text: 'Version 2.10.0' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Kept up to date where you installed it.' })).toBeDefined()
+  expect(await ui.find({ type: 'Select', key: 'autoupdate' })).toBeUndefined()
+  expect(await ui.find({ type: 'Button', key: 'check' })).toBeUndefined()
+  expect(asked.filter(url => url.includes('github'))).toEqual([])
+  expect(ran).toEqual([])
 })
 
 test('/pace over gives a percent, never a date', async ($, on) => {

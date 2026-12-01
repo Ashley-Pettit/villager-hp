@@ -1,6 +1,6 @@
 {
   "name": "villager-hp",
-  "version": "2.11.11",
+  "version": "2.11.12",
   "description": "Your Claude usage limits as an animated villager health card: session and weekly HP, a weekly pace bar, your last prompt's tokens and rough cost, and an OPEN button for your artifacts, docs and videos",
   "author": {
     "name": "Ash",
@@ -22,6 +22,12 @@
     "hud"
   ],
   "types": "./types/index.d.ts",
+  "network": {
+    "hosts": [
+      "open.er-api.com",
+      "raw.githubusercontent.com"
+    ]
+  },
   "userConfig": {
     "currency": {
       "type": "string",

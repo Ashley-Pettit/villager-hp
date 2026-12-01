@@ -43,6 +43,7 @@ Good to know:
 
 - The line gets Claude Code's command-line tool if you don't have it, then adds the mod. It asks no questions and needs no admin password.
 - It keeps itself up to date: once a day it checks for a newer version and installs it, then tells you to restart Claude. Type `/hp update` to check now, or `/hp autoupdate off` to be told instead. Pasting the line again also updates it.
+- Only a copy installed with this line updates itself. A copy from the Claude directory or claude.ai is kept up to date there: it makes no update check and runs no update command.
 - The full animated card shows in the desktop app's Code tab. If you run Claude Code in a terminal you get a simpler text version.
 - It needs Claude Code 2.1.287 or later. This version was tested on 2.1.295.
 - Already use Claude Code in a terminal? You can type `/plugin install villager-hp --marketplace Ashley-Pettit/villager-hp` there instead.
@@ -80,7 +81,7 @@ The pane `/open` opens has three tabs:
 
 - **Library:** your artifacts, docs and videos (above).
 - **AI usage:** rough cost and prompts today, over 7 days and over 30 days, a 14-day chart, and a day-by-day list. It counts every session from when 2.11 was installed and keeps 90 days. `/hp usage` opens it.
-- **Settings:** the currency for costs (AUD by default; also a row in `/config`), the Ultra layout, auto update, and a Check for updates button. `/hp settings` opens it.
+- **Settings:** the currency for costs (AUD by default; also a row in `/config`), the Ultra layout and the version. A copy from the install line also has auto update and a Check for updates button. `/hp settings` opens it.
 
 ## What it does
 
@@ -116,6 +117,8 @@ The pane `/open` opens has three tabs:
 | `/pace over` | Preview being over pace (`/pace ok` previews being on track) |
 | `/pace off` | Back to your real pace |
 
+`/hp update`, `/hp version` and `/hp autoupdate` are for a copy from the install line. On a copy from the Claude directory, claude.ai or a folder they say it's kept up to date where it came from.
+
 In a terminal, the PACE row shows the same as the card.
 
 ## What it can reach
@@ -126,7 +129,11 @@ It reads your session's usage figures and keeps your pins and `/ultra` choice in
 - lists file names in your Desktop, Documents, Downloads, Movies, Videos and OneDrive folders, looking for Word docs and videos. It reads names and dates only, never what's in the files;
 - opens the file you press with your computer's own `open`, `explorer.exe` or `xdg-open`.
 
-Once a day it fetches an exchange rate from open.er-api.com (for the cost in your currency), and this repository's `plugin.json` from GitHub to see whether a newer version is out, and if so runs Claude Code's own `claude plugin update villager-hp@villager-hp` (unless you turned auto update off).
+Once a day it fetches an exchange rate from open.er-api.com (for the cost in your currency).
+
+A copy from the install line also fetches this repository's `plugin.json` from raw.githubusercontent.com once a day to see whether a newer version is out, and if so runs Claude Code's own `claude plugin update villager-hp@villager-hp` (unless you turned auto update off). A copy from the Claude directory, claude.ai or a folder does neither: it makes no update check and runs no update command, because it's kept up to date where it came from.
+
+Those are the only two sites its own code fetches from, and `plugin.json` declares them.
 
 Your pins, settings and AI usage history stay in its own small store on your computer. It writes no files of yours.
 
