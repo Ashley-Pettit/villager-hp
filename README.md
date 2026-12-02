@@ -7,7 +7,7 @@ villager-hp is a Claude Code mod (a plugin). It turns your 5-hour session limit 
 [![What the scanner says this mod can reach](https://raw.githubusercontent.com/karanb192/awesome-claude-code-mods/main/badges/Ashley-Pettit--villager-hp--villager-hp-reach.svg)](https://mods.aidojo.si/#Ashley-Pettit--villager-hp--villager-hp)
 [![Validation result](https://raw.githubusercontent.com/karanb192/awesome-claude-code-mods/main/badges/Ashley-Pettit--villager-hp--villager-hp-validates.svg)](https://mods.aidojo.si/#Ashley-Pettit--villager-hp--villager-hp)
 
-![A healthy villager at full session HP](assets/screenshot-healthy.png)
+![The card as HP falls: a cheerful villager at 96 HP, worried at 41, hurt and over pace at 12, then defeated at 0](assets/demo.gif)
 
 ## How to install
 
