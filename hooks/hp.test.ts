@@ -231,7 +231,8 @@ test('pane: /open lists artifacts and local docs and videos, recent first, and p
   on('tool.call', { tool: 'Artifact' }, () => ({ result: ARTIFACTS }) as never)
   on('session.info', () => ({ value: { transcriptPath: '/h/u/.claude/t.jsonl', configRoot: '/h/u/.claude', platform: 'macos' } }) as never)
   on('fs.list', ($, e) => {
-    const path = (e as unknown as { path: string }).path
+    // On Windows the engine asks for C:\h\u\Documents, not /h/u/Documents.
+    const path = (e as unknown as { path: string }).path.replace(/^[A-Za-z]:/, '').replace(/\\/g, '/')
     const dir: Record<string, { name: string; kind: 'file' | 'dir'; size: number; mtimeMs: number; isLink: boolean }[]> = {
       '/h/u/Documents': [{ name: 'Budget.docx', kind: 'file', size: 1, mtimeMs: Date.parse('2026-11-23T09:00:00Z'), isLink: false }],
       '/h/u/Movies': [{ name: 'Holiday.mp4', kind: 'file', size: 1, mtimeMs: Date.parse('2026-11-01T09:00:00Z'), isLink: false }],

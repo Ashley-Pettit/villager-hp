@@ -93,7 +93,7 @@ The pane `/open` opens has three tabs:
 - **`/open`.** Your artifacts, Word docs and videos, newest first, with pins.
 - **Death.** At 0 HP the villager goes grey, gets X eyes and a halo, and the card reads *Claude has been defeated* with the time you'll be back.
 
-![Low HP: a crying villager, red bars, red-alert chevrons and an Innovator badge](assets/screenshot-low.png)
+![Low HP: a worried villager, red bars, red-alert chevrons and a week heading 35% over its limit](assets/screenshot-low.png)
 
 ![Defeated: the villager at 0 HP](assets/screenshot-defeated.png)
 
