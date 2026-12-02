@@ -107,14 +107,13 @@ export const paceZone = (pace: Pace | null): PaceZone =>
 export const pacePosition = (pace: Pace | null) =>
   pace === null ? 0.5 : Math.min(1, Math.max(0, 0.5 + (100 - pace.projected) / 200))
 
-// The pace in a few words: "22% spare", "on track", or nothing when over:
-// the red marker and the percentage already say how far over.
+// The pace in a few words: "22% spare", "on track" or "23% over". How far from
+// the limit the week lands, never the raw percent used: "123%" says nothing by itself.
 export const paceShort = (pace: Pace | null) => {
   const zone = paceZone(pace)
   if (pace === null || zone === 'unknown') return 'too early'
   if (zone === 'track') return 'on track'
-  if (zone === 'plenty') return `${100 - pace.projected}% spare`
-  return ''
+  return zone === 'plenty' ? `${100 - pace.projected}% spare` : `${pace.projected - 100}% over`
 }
 
 // 950, 12.4k, 1.25M
@@ -504,16 +503,13 @@ const paceRow = (pace: Pace | null, cy: number, delay: number) => {
   const pulse = zone === 'cap' ? `<animate attributeName="r" values="7;8.5;7" dur="0.9s" repeatCount="indefinite"/>` : ''
   const marker = `<circle cx="${mid}" cy="${cy}" r="11" fill="${colour}" opacity="${pace === null ? 0.12 : 0.3}" filter="url(#soft)"><animate attributeName="cx" values="${mid};${x}" ${sweep}/></circle>
     <circle cx="${mid}" cy="${cy}" r="7" fill="${pace === null ? T.track : colour}" stroke="#ffffff" stroke-width="1.8" stroke-opacity="${pace === null ? 0.35 : 0.95}">${pulse}<animate attributeName="cx" values="${mid};${x}" ${sweep}/></circle>`
+  // "23% over" reads as "37/100" does above it: the figure large, its word small.
+  const [figure, word] = paceShort(pace).split('% ')
   const value =
-    pace === null
-      ? `<text x="${VALUE_X}" y="${cy + 5}" ${UI} font-size="15" font-weight="600" fill="${T.faint}">—</text>`
-      : `<text x="${VALUE_X}" y="${cy + 5.5}" ${UI} font-size="17" font-weight="700" fill="${zone === 'track' ? T.text : colour}">${pace.projected}<tspan font-size="12" font-weight="600" fill="${T.muted}">%</tspan></text>`
-  const chipText = paceShort(pace)
-  const chipX = VALUE_X + 66
-  const CHIP_W = 78
-  const chip = chipText === '' ? '' : `<rect x="${chipX}" y="${cy - 10}" width="${CHIP_W}" height="20" rx="10" fill="${T.chip}" stroke="${zone === 'cap' ? T.red[0] : T.trackEdge}" stroke-opacity="${zone === 'cap' ? 0.7 : 1}"/>
-     <text x="${chipX + CHIP_W / 2}" y="${cy + 4.5}" text-anchor="middle" ${UI} font-size="${chipText.length > 9 ? 11 : 12.5}" font-weight="500" fill="${zone === 'cap' ? '#fca5a5' : T.muted}">${chipText}</text>`
-  return icon + label + track + ends + reach + centre + marker + value + chip
+    word === undefined
+      ? `<text x="${VALUE_X}" y="${cy + 5}" ${UI} font-size="15" font-weight="600" fill="${pace === null ? T.faint : T.text}">${figure}</text>`
+      : `<text x="${VALUE_X}" y="${cy + 5.5}" ${UI} font-size="17" font-weight="700" fill="${colour}">${figure}%<tspan dx="4" font-size="12" font-weight="600" fill="${T.muted}">${word}</tspan></text>`
+  return icon + label + track + ends + reach + centre + marker + value
 }
 
 // The rough cost at API rates at the card's right end, as two figures side by

@@ -55,8 +55,8 @@ const paceLine = (pace: Pace | null) =>
   pace === null
     ? 'Weekly pace: not enough of the week to go on yet.'
     : pace.isOver
-      ? `Weekly pace: over. At this rate you'd use about ${pace.projected}% of the limit by the reset.`
-      : `Weekly pace: on track. At this rate about ${pace.projected}% of the limit is used by the reset.`
+      ? `Weekly pace: over. At this rate you'd need about ${pace.projected - 100}% more than your weekly limit to reach the reset.`
+      : `Weekly pace: on track. At this rate you'd have about ${100 - pace.projected}% of your weekly limit spare at the reset.`
 
 const tokensLine = (t: PromptTokens | null, cost: string | null) =>
   t === null ? 'Last prompt: none yet.' : `Last prompt: about ${cost ?? '—'} at API rates (an estimate; on a subscription you aren't billed it).`
@@ -125,7 +125,7 @@ export const register: Register = (on, options) => {
     await $.command.register({ name: 'open', description: 'Open your artifacts, Word docs and videos, recent first; pin favourites to the top' })
     await $.command.register({
       name: 'pace',
-      description: "Whether your weekly limit lasts at this rate (as a percent of the limit by the reset), or preview: /pace over, /pace ok, /pace off",
+      description: "Whether your weekly limit lasts at this rate (and how much is spare or over), or preview: /pace over, /pace ok, /pace off",
       argumentHint: '[over | ok | off]',
     })
     await $.command.register({
@@ -576,7 +576,7 @@ export const register: Register = (on, options) => {
     if (e.surface !== 'terminal' && 'Svg' in elements) {
       const alt =
         all.map(b => `${b.label} ${b.hp === null ? 'unknown' : `${b.hp} of 100`} HP`).join(', ') +
-        (pace === null ? '' : `, weekly pace ${pace.projected}% of the limit by the reset`)
+        (pace === null ? '' : `, weekly pace ${paceShort(pace)}`)
       // The card alone, at full width, as a plain image: the bars, and the last
       // prompt at its right end. Nothing native around it to wrap or stretch.
       const { Box, Svg } = elements
@@ -628,8 +628,7 @@ export const register: Register = (on, options) => {
                 <Text bold color={PACE_TINT[paceZone(pace)]}>{paceTrack(pace).dot}</Text>
                 <Text color="#8f9aa7">{paceTrack(pace).right}</Text>
                 <Text color="#86efac">{' spare'}</Text>
-                <Text color="#f1e3c0" bold>{pace === null ? '  —' : `  ${pace.projected}%`}</Text>
-                <Text color={PACE_TINT[paceZone(pace)]}>{`  ${paceShort(pace)}`}</Text>
+                <Text bold color={PACE_TINT[paceZone(pace)]}>{`  ${paceShort(pace)}`}</Text>
               </Box>
             ) : (
               <></>

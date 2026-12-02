@@ -58,7 +58,7 @@ Three bars: **SESSION** (your 5-hour limit) and **WEEKLY** (your weekly limit ac
 
 - The middle line is on track: at this rate you use exactly your weekly limit by the reset.
 - The marker sits **right** of the middle when you have plenty spare, and **left** when you'll hit the cap before the reset.
-- Beside it: the percent of the limit you'd use by the reset, and "42% spare", "on track" or "over pace".
+- Beside it, where the week lands at this rate: "42% spare", "on track", or "23% over" when you'd need 23% more than your weekly limit.
 
 ## Ultra accounts
 
@@ -86,7 +86,7 @@ The pane `/open` opens has three tabs:
 ## What it does
 
 - **Live HP.** Readings refresh after every turn and whenever a limit moves by a point. Reset times count down each minute.
-- **Weekly pace.** The PACE bar works out whether your weekly limit will last until it resets if you keep going at the same rate. If it won't, the bar's marker sits left of the middle in red, with the percent of the limit you'd use, and `/pace` says what percent of the limit you'd use by the reset. It makes no call in a week's first 12 hours, when one busy sitting would look like a blown week.
+- **Weekly pace.** The PACE bar works out whether your weekly limit will last until it resets if you keep going at the same rate. If it won't, the bar's marker sits left of the middle in red, with how far over the limit you'd go ("23% over"), and `/pace` says the same in a sentence. It makes no call in a week's first 12 hours, when one busy sitting would look like a blown week.
 - **An animated villager.** He blinks and breathes in every state. He grins and chops away with his pickaxe for as long as the bar is green; as HP falls his swing slows, his head droops, a bandage appears, then tears; near zero he sobs and trembles.
 - **Bars that feel alive.** They sweep in, energy stripes flow through them, a shine passes along, and sparks drift off the leading edge. The heart beats faster as HP drops.
 - **Sci-fi touches.** Corner brackets, a hologram scan, a radar ring around the villager, crackling arcs on an overcharged bar (90%+; a full one shows **MAX**) and red-alert chevrons on a low one.
@@ -113,7 +113,7 @@ The pane `/open` opens has three tabs:
 | `/hp version` | Say which version you have and whether a newer one is out |
 | `/hp autoupdate off` | Tell you about new versions instead of installing them (`on` to go back) |
 | `/ultra on` | Ultra layout: hide SESSION (`/ultra off`, `/ultra auto`) |
-| `/pace` | Say whether your weekly limit lasts at this rate, as a percent of the limit by the reset |
+| `/pace` | Say whether your weekly limit lasts at this rate, and how much is spare or over |
 | `/pace over` | Preview being over pace (`/pace ok` previews being on track) |
 | `/pace off` | Back to your real pace |
 
@@ -141,7 +141,7 @@ Readings appear on Claude subscriptions, which report rate-limit windows; on API
 
 ## What's new
 
-- **2.11** The last prompt's rough cost at API rates, in your currency (AUD by default). AI usage history and Settings tabs. A nicer OPEN button and library (search, counts, cards grouped by Today, This week and Earlier). No more hourglass, cap date or over-pace chip: the PACE bar's marker and percent show it.
+- **2.11** The last prompt's rough cost at API rates, in your currency (AUD by default). AI usage history and Settings tabs. A nicer OPEN button and library (search, counts, cards grouped by Today, This week and Earlier). No more hourglass, cap date or over-pace chip: the PACE bar's marker shows it, with how far over or spare the week lands beside it.
 - **2.10** Updates itself: a daily check that installs a newer version, `/hp update` to check now, `/hp autoupdate off` to be told instead.
 - **2.9** A PACE bar under WEEKLY (SESSION hidden on Ultra), the OPEN pane for your artifacts, docs and videos with pins, and the last prompt's tokens.
 - **2.8** Weekly pace: an hourglass when the week is on course to run out before it resets, plus `/pace`. The villager stays cheerful for as long as the bar is green.

@@ -95,7 +95,8 @@ test('pace over: the PACE bar shows how far over, with no hourglass, date or ove
   await $.command.run(pace('over'))
   const card = String((await ui.find({ type: 'Svg' }))?.props.source)
 
-  expect(card).toMatch(/>130<tspan/)
+  expect(card).toMatch(/>30%<tspan[^>]*>over</)
+  expect(card).not.toMatch(/>130/)
   expect(card).not.toMatch(/over pace/)
   expect(card).not.toMatch(/M -2\.6,-3\.6 L 2\.6,-3\.6/)
   expect(card).not.toMatch(/cap (in |Mon|Tue|Wed|Thu|Fri|Sat|Sun)/)
@@ -107,7 +108,7 @@ test('terminal: pace over shows its percent on the PACE row, with no ⏳ date or
   await $.command.run(hp('64'))
   await $.command.run(pace('over'))
 
-  expect(await ui.find({ type: 'Text', text: /130%/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /30% over/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /over pace/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /⏳/ })).toBeUndefined()
 })
@@ -135,7 +136,7 @@ test('pace bar: on track sits in the middle, plenty to the right, the cap to the
   expect(pacePosition({ isOver: true, projected: 400, runsOut: 'Thu 3pm' })).toBe(0)
   expect(paceShort({ isOver: false, projected: 70, runsOut: '' })).toBe('30% spare')
   expect(paceShort({ isOver: false, projected: 98, runsOut: '' })).toBe('on track')
-  expect(paceShort({ isOver: true, projected: 175, runsOut: 'Thu 3pm' })).toBe('')
+  expect(paceShort({ isOver: true, projected: 175, runsOut: 'Thu 3pm' })).toBe('75% over')
 })
 
 test('tokens: short counts', () => {
@@ -377,7 +378,7 @@ test('/pace over gives a percent, never a date', async ($, on) => {
   const out = (await $.command.run(pace('over'))) as { text?: string }
   const said = (await $.command.run(pace(''))) as { text?: string }
   expect(out.text).toMatch(/over pace/)
-  expect(said.text).toMatch(/about \d+% of the limit by the reset/)
+  expect(said.text).toMatch(/about \d+% more than your weekly limit/)
   expect(said.text).not.toMatch(/out (by|in)|Mon|Tue|Wed|Thu|Fri|Sat|Sun/)
 })
 
