@@ -1,15 +1,67 @@
 # villager-hp
 
-Your Claude usage limits as a game health card, drawn above the prompt in Claude Code.
-
-villager-hp is a Claude Code mod (a plugin). It turns your 5-hour session limit and your weekly limit into two health bars, shows whether the week is on pace to run out early, and puts an animated villager beside them who feels every point you spend.
-
-[![What the scanner says this mod can reach](https://raw.githubusercontent.com/karanb192/awesome-claude-code-mods/main/badges/Ashley-Pettit--villager-hp--villager-hp-reach.svg)](https://mods.aidojo.si/#Ashley-Pettit--villager-hp--villager-hp)
-[![Validation result](https://raw.githubusercontent.com/karanb192/awesome-claude-code-mods/main/badges/Ashley-Pettit--villager-hp--villager-hp-validates.svg)](https://mods.aidojo.si/#Ashley-Pettit--villager-hp--villager-hp)
+See how much Claude you have left, as a game health bar with a little villager who feels every point you spend.
 
 ![The card as HP falls: a cheerful villager at 96 HP, worried at 41, hurt and over pace at 12, then defeated at 0](assets/demo.gif)
 
-## How to install
+## Get started (ask Claude to do it)
+
+You need the [Claude desktop app](https://claude.ai/download) on a Windows PC or Mac, and any paid Claude plan (the free plan doesn't include the **Code** tab).
+
+1. Open the Claude desktop app and go to the **Code** tab.
+2. Copy this, paste it in and send it:
+
+   ```
+   Install the villager-hp mod for me from https://github.com/Ashley-Pettit/villager-hp
+   Read the README and follow the "Notes for Claude" section.
+   ```
+
+3. Claude asks before it runs anything. Approve it to carry on.
+4. When it says it's finished, close Claude completely and open it again.
+
+That's it. Go back to the **Code** tab and the health card sits above where you type.
+
+Rather not ask Claude? You can [paste one line instead](#install-by-hand).
+
+## Things to try
+
+Type these where you'd normally type a message:
+
+- `/hp 40` shows what the villager looks like at 40 health. `/hp off` goes back to your real numbers.
+- `/pace` tells you in plain words whether your weekly limit will last.
+- `/open` lists your artifacts, Word docs and videos in one spot.
+- `/die` is exactly what it sounds like. `/revive` brings him back.
+
+## What the bars mean
+
+- **SESSION:** what's left of your 5-hour limit.
+- **WEEKLY:** what's left of your weekly limit.
+- **PACE:** whether you'll make it to the end of the week at this rate. Right of the middle is good. Left means slow down.
+
+---
+
+# The nerdy bit
+
+Everything below is for people who want to do it by hand or know how it works.
+
+## Notes for Claude
+
+If someone asked you to install this for them, do it in this order:
+
+1. Find Claude Code's command. Try `claude`, then `~/.local/bin/claude`. On Windows also look for `claude.exe` in `%APPDATA%\Claude\claude-code`, which is the desktop app's own copy.
+2. Run these, one at a time:
+
+   ```
+   claude plugin marketplace add https://raw.githubusercontent.com/Ashley-Pettit/villager-hp/prod/catalog.json
+   claude plugin install villager-hp@villager-hp
+   ```
+
+   If it says the marketplace is already added, run `claude plugin marketplace update villager-hp`, then `claude plugin update villager-hp@villager-hp`.
+3. If there's no `claude` command anywhere, point them to the one-line install under [Install by hand](#install-by-hand).
+4. Check it's there with `claude plugin list`.
+5. Ask them to close Claude completely and open it again, then type `/hp 40` in the **Code** tab to see it.
+
+## Install by hand
 
 You paste one line. It works even if you only have the Claude desktop app.
 
@@ -35,7 +87,7 @@ You paste one line. It works even if you only have the Claude desktop app.
 
 3. Wait until it says **Done**. Then close Claude and open it again.
 
-### Try it
+### Try it out
 
 In the Claude desktop app, open the Code tab. The health card sits above where you type. Type `/hp 40` and press Enter to see it at 40 HP.
 
@@ -158,3 +210,8 @@ Readings appear on Claude subscriptions, which report rate-limit windows; on API
 ## License
 
 MIT
+
+## Checks by the mod catalogue
+
+[![What the scanner says this mod can reach](https://raw.githubusercontent.com/karanb192/awesome-claude-code-mods/main/badges/Ashley-Pettit--villager-hp--villager-hp-reach.svg)](https://mods.aidojo.si/#Ashley-Pettit--villager-hp--villager-hp)
+[![Validation result](https://raw.githubusercontent.com/karanb192/awesome-claude-code-mods/main/badges/Ashley-Pettit--villager-hp--villager-hp-validates.svg)](https://mods.aidojo.si/#Ashley-Pettit--villager-hp--villager-hp)
